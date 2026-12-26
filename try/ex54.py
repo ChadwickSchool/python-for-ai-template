@@ -1,32 +1,37 @@
 # ex54.py
-import matplotlib.pyplot as plt
-import pandas as pd
-from sklearn.model_selection import train_test_split
-from sklearn.neighbors import KNeighborsClassifier
-from sklearn.preprocessing import StandardScaler
+import json
 
-FEATURES = ["bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]
-TARGET = "species"
-SHOW = [1, 3, 5, 10, 25]
+import chromadb
+import numpy as np
 
-df = pd.read_csv("data/penguins.csv").dropna()
-X_train, X_test, y_train, y_test = train_test_split(df[FEATURES], df[TARGET], test_size=0.3, random_state=0)
-scaler = StandardScaler().fit(X_train)
-train_scaled, test_scaled = scaler.transform(X_train), scaler.transform(X_test)
+from vectors import embed
 
-raw, scaled = [], []
-for k in range(1, 26):
-    model = KNeighborsClassifier(n_neighbors=k)
-    raw.append(model.fit(X_train, y_train).score(X_test, y_test))
-    scaled.append(model.fit(train_scaled, y_train).score(test_scaled, y_test))
+index = np.load("index.npy")
+with open("chunks.json", encoding="utf-8") as f:
+    chunks = json.load(f)
 
-print(" k   raw scaled")
-for k in SHOW:
-    print(f"{k:2} {raw[k - 1]:5.2f} {scaled[k - 1]:6.2f}")
+database = chromadb.PersistentClient(path="chroma")
+shelf = database.get_or_create_collection("handbook", embedding_function=None, metadata={"hnsw:space": "cosine"})
+shelf.upsert(
+    ids=[str(number) for number in range(len(chunks))],
+    embeddings=index.tolist(),
+    documents=chunks,
+    metadatas=[{"words": len(chunk.split()), "safety": "channel 16" in chunk.lower() or "manager" in chunk} for chunk in chunks],
+)
+print(shelf.count(), "chunks on the shelf")
 
-plt.plot(range(1, 26), raw, label="raw")
-plt.plot(range(1, 26), scaled, label="scaled")
-plt.xlabel("neighbors that vote")
-plt.ylabel("test accuracy")
-plt.legend()
-plt.savefig("plots/ex54_k.png")
+question = embed(["What should I do in an emergency?"])[0].tolist()
+
+
+def show(**filters):
+    found = shelf.query(query_embeddings=[question], n_results=3, **filters)
+    for text, distance, facts in zip(found["documents"][0], found["distances"][0], found["metadatas"][0]):
+        print(f"  {distance:.3f} {facts} {text.splitlines()[0]}")
+
+
+print("no filter")
+show()
+print("only chunks about safety")
+show(where={"safety": True})
+print("only short chunks")
+show(where={"words": {"$lt": 45}})

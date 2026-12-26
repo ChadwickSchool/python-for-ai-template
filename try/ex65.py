@@ -1,26 +1,24 @@
 # ex65.py
-import pandas as pd
-from sklearn.feature_extraction.text import CountVectorizer
-from sklearn.metrics import confusion_matrix
-from sklearn.model_selection import train_test_split
-from sklearn.naive_bayes import MultinomialNB
-from sklearn.pipeline import make_pipeline
+import time
 
-df = pd.read_csv("data/sms.csv")
-print(df["label"].value_counts().to_dict())
-X_train, X_test, y_train, y_test = train_test_split(df["message"], df["label"], test_size=0.25, random_state=0)
+from openai import OpenAI
 
-model = make_pipeline(CountVectorizer(), MultinomialNB())
-model.fit(X_train, y_train)
-predicted = model.predict(X_test)
-print(f"always ham {(y_test == 'ham').mean():.3f} model {model.score(X_test, y_test):.3f}")
-print(pd.DataFrame(confusion_matrix(y_test, predicted), index=["is ham", "is spam"], columns=["says ham", "says spam"]))
+from llm import MODEL, client
 
-# How much more common is each word in spam than in ham?
-words = model[0].get_feature_names_out()
-push = pd.Series(model[1].feature_log_prob_[1] - model[1].feature_log_prob_[0], index=words)
-print("toward spam:", push.nlargest(10).index.tolist())
-print("toward ham: ", push.nsmallest(10).index.tolist())
+local = OpenAI(base_url="http://localhost:11434/v1/", api_key="not needed", max_retries=0)
+LOCAL_MODEL = "gemma3:1b"
 
-for message in ["Congratulations! Claim your free prize now", "are you coming to practice", "free at lunch?"]:
-    print(f"{model.predict_proba([message])[0, 1]:.3f} {message}")
+PROMPTS = [
+    "In one sentence, what is a penguin?",
+    "What is 17 times 23? Reply with the number only.",
+    "Reply with only the third word of this sentence: Seven gulls stole my lunch.",
+    'Label this message password, hardware, software, or network. Reply with the label only. "My screen has a crack"',
+    "At Tern Rock Field Station, what time does the morning boat leave?",
+]
+
+for prompt in PROMPTS:
+    print("Q:", prompt)
+    for name, use, model in (("hosted", client, MODEL), ("laptop", local, LOCAL_MODEL)):
+        start = time.perf_counter()
+        response = use.responses.create(model=model, input=prompt)
+        print(f"  {name} {time.perf_counter() - start:5.1f} s: {response.output_text.strip().splitlines()[0]}")

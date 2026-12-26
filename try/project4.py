@@ -1,30 +1,30 @@
 # project4.py
-import matplotlib.pyplot as plt
-import pandas as pd
-from sklearn.metrics import get_scorer
+import csv
 
-from model import build
-from mydata import METRIC, TARGET, X_test, X_train, y_test, y_train
+from station import start
 
-GROUP = "origin"
+with open("golden.csv", newline="", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
 
-model = build()
-model.fit(X_train, y_train)
-predicted = model.predict(X_test)
-print(f"test score {abs(get_scorer(METRIC)(model, X_test, y_test)):.3f}")
+report = []
+for row in rows:
+    turn = start().ask(row["question"])   # a new conversation each time, so no question helps the next one
+    text = turn.answer.lower()
+    refused = "i don't know" in text.replace("\u2019", "'")
+    if row["expected"] == "none":
+        right = refused
+    else:
+        right = not refused and any(words.lower() in text for words in row["expected"].split("|"))
+    report.append({"right": right, "question": row["question"], "expected": row["expected"], "answer": turn.answer, "calls": len(turn.calls), "tokens": turn.tokens})
 
-rows = X_test.copy()
-rows[TARGET] = y_test
-rows["predicted"] = predicted
-rows["miss"] = (rows[TARGET] - rows["predicted"]).abs()
-print(rows.groupby(GROUP)["miss"].agg(["size", "mean"]).round(2))
+report.sort(key=lambda row: (row["right"], -row["tokens"]))   # wrong ones first, then the ones that took the most work
+with open("report.csv", "w", newline="", encoding="utf-8") as f:
+    writer = csv.DictWriter(f, fieldnames=list(report[0]))
+    writer.writeheader()
+    writer.writerows(report)
 
-worst = rows.nlargest(20, "miss").round(1)
-worst.to_csv("worst.csv")
-print(worst.head(5).T)
-
-plt.scatter(rows["predicted"], rows[TARGET])
-plt.axline((y_test.mean(), y_test.mean()), slope=1, color="black")
-plt.xlabel("predicted " + TARGET)
-plt.ylabel("real " + TARGET)
-plt.savefig("plots/project4.png")
+print(f"right: {sum(row['right'] for row in report)} of {len(report)}")
+print(f"average tool calls: {sum(row['calls'] for row in report) / len(report):.1f}")
+print("the five to read:")
+for row in report[:5]:
+    print(f"{'right' if row['right'] else 'WRONG'} | {row['question']} | wanted {row['expected']} | {row['answer']}")

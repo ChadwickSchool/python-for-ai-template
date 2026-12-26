@@ -1,36 +1,32 @@
 # ex60.py
-import pandas as pd
-from sklearn.compose import ColumnTransformer
-from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import cross_val_score, train_test_split
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+import json
+import sys
 
-NUMBERS = ["bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]
-CATEGORIES = ["species", "island"]
-TARGET = "sex"
+from llm import MODEL, client, log
+from tools import DESCRIPTIONS, FUNCTIONS
 
-df = pd.read_csv("data/penguins.csv").dropna(subset=[TARGET])
-df.loc[df.index[::10], "body_mass_g"] = None  # every tenth penguin was not weighed
-X_train, X_test, y_train, y_test = train_test_split(df[NUMBERS + CATEGORIES], df[TARGET], test_size=0.3, random_state=0)
-print("blanks in train:", X_train.isna().sum().sum(), "in test:", X_test.isna().sum().sum())
 
-numbers = make_pipeline(SimpleImputer(strategy="median"), StandardScaler())
-columns = ColumnTransformer([
-    ("numbers", numbers, NUMBERS),
-    ("words", OneHotEncoder(handle_unknown="ignore"), CATEGORIES),
-])
-model = make_pipeline(columns, LogisticRegression())
-model.fit(X_train, y_train)
+def run(question):
+    messages = [{"role": "user", "content": question}]
+    while True:
+        response = client.responses.create(model=MODEL, input=messages, tools=DESCRIPTIONS)
+        log(MODEL, response.usage.input_tokens, response.usage.output_tokens)
+        messages += response.output
+        calls = [item for item in response.output if item.type == "function_call"]
+        if not calls:
+            return response.output_text
+        for call in calls:
+            result = FUNCTIONS[call.name](**json.loads(call.arguments))
+            print(f"  {call.name} {call.arguments}")
+            messages.append({"type": "function_call_output", "call_id": call.call_id, "output": str(result)})
 
-print(X_train.shape[1], "columns in,", columns.transform(X_train).shape[1], "columns out")
-print(columns.get_feature_names_out().tolist())
-filled = columns.named_transformers_["numbers"][0].statistics_
-print("a blank mass becomes", filled[3])
-print(f"train {model.score(X_train, y_train):.3f} test {model.score(X_test, y_test):.3f}")
-print("five folds", cross_val_score(model, X_train, y_train, cv=5).round(3))
 
-# A penguin nobody weighed, from an island that is not in the file.
-new = pd.DataFrame([[45.0, 18.0, 200, None, "Gentoo", "Deception"]], columns=NUMBERS + CATEGORIES)
-print(model.predict(new)[0], model.predict_proba(new).round(2))
+QUESTIONS = sys.argv[1:] or [
+    "I am taking 3 guests to Tern Rock on the boat. What will their fares cost in all?",
+    "At Tern Rock, how many squares does the cliff have, and how many mornings would one team need to count them all?",
+    "What is 17 times 23?",
+    "Say hello in Spanish.",
+]
+for question in QUESTIONS:
+    print("Q:", question)
+    print("A:", run(question))

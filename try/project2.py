@@ -1,17 +1,22 @@
 # project2.py
-from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+import csv
 
-from mydata import CATEGORIES, METRIC, NUMBERS, prepare, scores
+from search import chunks, search
 
-if METRIC == "neg_mean_absolute_error":
-    forest = RandomForestRegressor(n_estimators=50, random_state=0)
-else:
-    forest = RandomForestClassifier(n_estimators=50, random_state=0)
+with open("golden.csv", newline="", encoding="utf-8") as f:
+    rows = [row for row in csv.DictReader(f) if row["expected"] != "none"]
 
-everything = scores(prepare(forest)).mean()
-print(f"{everything:8.3f} with every column")
-for column in NUMBERS + CATEGORIES:
-    numbers = [c for c in NUMBERS if c != column]
-    words = [c for c in CATEGORIES if c != column]
-    without = scores(prepare(forest, numbers, words)).mean()
-    print(f"{without:8.3f} without {column}")
+lengths = sorted(len(chunk.split()) for chunk in chunks)
+print(f"{len(chunks)} chunks. Words: shortest {lengths[0]}, middle {lengths[len(lengths) // 2]}, longest {lengths[-1]}")
+
+hits = {1: 0, 3: 0, 5: 0}
+for row in rows:
+    results = search(row["question"], 5)
+    place = next((p for p, (number, score, text) in enumerate(results, 1) if row["phrase"] in text), None)
+    for k in hits:
+        hits[k] += place is not None and place <= k
+    if place != 1:
+        print(f"place {place}: {row['question']}")
+        print("   came first:", " ".join(results[0][2].split())[:70])
+for k, count in hits.items():
+    print(f"right chunk in the top {k}: {count} of {len(rows)}")

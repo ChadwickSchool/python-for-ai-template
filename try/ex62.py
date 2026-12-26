@@ -1,22 +1,36 @@
 # ex62.py
-import pandas as pd
-from sklearn.cluster import KMeans
-from sklearn.preprocessing import StandardScaler
+import sys
 
-FEATURES = ["bill_length_mm", "bill_depth_mm", "flipper_length_mm", "body_mass_g"]
-GROUPS = 3
+from agent import run
+from search import search
+from tools import calculate, describe, DESCRIPTIONS
 
-df = pd.read_csv("data/penguins.csv").dropna()
-X = StandardScaler().fit_transform(df[FEATURES])
+RULES = (
+    "You answer questions for volunteers at Tern Rock Field Station. "
+    "Use search_handbook for anything about the station, and use only what it returns. "
+    "If the handbook does not say, answer: I don't know."
+)
 
-model = KMeans(n_clusters=GROUPS, n_init=10, random_state=0)
-df["group"] = model.fit_predict(X)
-print(df["group"].value_counts().sort_index().to_dict())
-print(df.groupby("group")[FEATURES].mean().round(1))
 
-# The species was never given to the model.
-print(pd.crosstab(df["species"], df["group"]))
+def search_handbook(question):
+    return "\n\n".join(f"[{number}] {text}" for number, score, text in search(question))
 
-# How tight are the groups, for 1 to 6 groups?
-for k in range(1, 7):
-    print(k, round(KMeans(n_clusters=k, n_init=10, random_state=0).fit(X).inertia_))
+
+FUNCTIONS = {"search_handbook": search_handbook, "calculate": calculate}
+TOOLS = [
+    describe("search_handbook", "Search the station handbook by meaning.", question={"type": "string"}),
+    DESCRIPTIONS[0],
+]
+
+QUESTIONS = sys.argv[1:] or [
+    "Can I wash my clothes, and can I charge my phone at 10 at night?",
+    "How many guest fares would it take to pay back a lost deposit?",
+    "What is the capital of France?",
+    "What is the name of the captain's boat?",
+]
+for question in QUESTIONS:
+    answer, calls = run(question, FUNCTIONS, TOOLS, instructions=RULES)
+    print("Q:", question)
+    for step, name, arguments, result in calls:
+        print(f"  step {step}: {name} {arguments}")
+    print("A:", answer)

@@ -1,25 +1,35 @@
 # project1.py
-from sklearn.dummy import DummyClassifier, DummyRegressor
-from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
+import csv
 
-from mydata import CATEGORIES, METRIC, NUMBERS, TARGET, X_test, X_train, prepare, scores, y_train
+from corpus import by_paragraph, load
 
-NUMBER_TARGET = METRIC == "neg_mean_absolute_error"
-if NUMBER_TARGET:
-    guess, tree = DummyRegressor(), DecisionTreeRegressor(max_depth=3, random_state=0)
-    print(y_train.describe().round(2))
-else:
-    guess, tree = DummyClassifier(), DecisionTreeClassifier(max_depth=3, random_state=0)
-    print(y_train.value_counts(normalize=True).round(3))
+GOLDEN = "golden.csv"
 
-print(len(X_train), "train rows,", len(X_test), "test rows")
-print(f"score to beat {scores(prepare(guess)).mean():.3f}")
+with open(GOLDEN, newline="", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+chunks = by_paragraph(load())
+none = [row for row in rows if row["expected"] == "none"]
+problems = []
 
-print("one column at a time:")
-alone = {}
-for column in NUMBERS + CATEGORIES:
-    numbers = [column] if column in NUMBERS else []
-    words = [column] if column in CATEGORIES else []
-    alone[column] = scores(prepare(tree, numbers, words)).mean()
-for column in sorted(alone, key=alone.get, reverse=not NUMBER_TARGET):
-    print(f"{alone[column]:8.3f} {column}")
+if len(rows) != 15:
+    problems.append(f"{len(rows)} questions. It needs 15.")
+if len(none) < 3:
+    problems.append(f"{len(none)} questions with no answer in the corpus. It needs 3 or more.")
+places = set()
+for row in rows:
+    if None in row or row["phrase"] is None:   # csv puts extra columns under None
+        problems.append(f"The commas are wrong: {row['question']}")
+        continue
+    if row["expected"] == "none":
+        continue
+    homes = [number for number, chunk in enumerate(chunks) if row["phrase"] in chunk]
+    if not row["phrase"] or not homes:
+        problems.append(f"The phrase is not in the corpus: {row['question']}")
+    elif len(homes) > 1:
+        problems.append(f"The phrase is in {len(homes)} chunks. Pick a longer one: {row['question']}")
+    else:
+        places.add(homes[0])
+
+print(len(rows), "questions,", len(none), "with no answer")
+print("the answers are spread over", len(places), "of", len(chunks), "chunks")
+print("\n".join(problems) if problems else "READY")

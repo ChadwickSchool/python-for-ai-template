@@ -1,0 +1,101 @@
+id,message,label
+1,My laptop gets too hot to hold,hardware
+2,The USB port is bent and nothing fits,hardware
+3,The sound is gone from the left speaker,hardware
+4,The reset email never arrives,software
+5,I'm connected but no page loads,network
+6,The library computer wants an admin password,password
+7,I forgot my login for Portal,software
+8,My calendar shows every event twice,software
+9,I dropped it and now it rattles,hardware
+10,My email won't let me in since I changed my password last night,password
+11,The network list is empty on my laptop,network
+12,The camera has a black spot in every picture,hardware
+13,My code for signing in goes to my old phone,password
+14,"The clock is wrong every time I turn it on, even after I set it",hardware
+15,The internet is really slow in the library after lunch,network
+16,It asks for a six digit number and I don't have one,password
+17,An update has been stuck at 30 percent since lunch,software
+18,I can't install anything because it says I am not allowed,software
+19,"Can you unlock me, I have a test in ten minutes",software
+20,The spreadsheet shows ##### where my numbers should be,software
+21,The keyboard types the wrong letters since I changed the language,software
+22,How do I turn a document into a PDF,software
+23,Everything on my screen got huge and I don't know what I pressed,software
+24,The exam browser says my version is too old,software
+25,The video editor freezes when I export,software
+26,It says my storage is full but I only have three files,hardware
+27,The ethernet port in the lab does nothing when I plug in,network
+28,Signed in on the iPad but the laptop says my account does not exist,software
+29,My slides look different on the classroom computer,software
+30,My laptop asks me to accept the Wi-Fi terms every five minutes,network
+31,Can I use my own router in my dorm room,network
+32,The connection dies when the microwave in the lounge is on,network
+33,I typed it right five times and it still says no,password
+34,My teacher account shows the student page after I log in,software
+35,Can I get the newer version of the drawing program,software
+36,Someone else is signed in on my laptop and I can't switch to my name,software
+37,I have two accounts and don't know which one is the real one,software
+38,My stylus won't charge,hardware
+39,The hinge is loose and the lid falls shut,hardware
+40,Do I need to do something to get my new tablet on the Wi-Fi,network
+41,Can I use my fingerprint and stop typing a password,password
+42,VS Code says Python was not found,software
+43,A website I need for history is blocked,network
+44,One of my earbuds is stuck in the headphone jack,hardware
+45,"The laptop won't turn on, not even a light",hardware
+46,The page says my clock is wrong and it won't connect,network
+47,My mouse stopped moving but the light is on,hardware
+48,Three keys fell off my keyboard,hardware
+49,The space bar only works if I press the left side,hardware
+50,My video call says my connection is unstable,network
+51,"I graduated in May, can I still sign in to my email",software
+52,The battery lasts about twenty minutes,hardware
+53,There are ads popping up even when no browser is open,software
+54,How do I change my password if I don't remember the old one,password
+55,It keeps saying wrong password but I know it's right,password
+56,"The site says too many attempts, try again later",software
+57,The calculator app says my trial is over,software
+58,The app for the science sensors doesn't see the sensor,software
+59,My charger sparks when I plug it in,hardware
+60,The printer in the library is jammed again,hardware
+61,I need Photoshop for my art class,software
+62,I need a loaner while mine is being fixed,hardware
+63,My screen has a crack across the corner,hardware
+64,My essay disappeared after I saved it,software
+65,My notes from September are gone after the update,software
+66,My phone can see the guest network but can't join it,network
+67,The fan is so loud that my teacher asked me to turn the laptop off,hardware
+68,My little brother changed my passcode and now I can't get into my laptop,password
+69,There is a line of dead pixels down the middle of the screen,hardware
+70,I need a new password because I think someone knows mine,password
+71,I wrote my password on a sticky note and lost the note,password
+72,The Wi-Fi works on my phone but not on my laptop,network
+73,My game says the server is unreachable at school,network
+74,The touch screen thinks I am touching it when I am not,hardware
+75,Autocorrect keeps changing Spanish words to English ones,software
+76,"Email won't send, it just sits in the outbox",software
+77,I can't reach the shared drive from the dorm,network
+78,How long does a password have to be,password
+79,Word closes every time I open my essay,software
+80,"It says connected, no internet",network
+81,The printer isn't on the list when I am in the science building,network
+82,It only works if I sit next to the door,network
+83,Nobody in Room 7 can get online,network
+84,My parent account was never set up,software
+85,The trackpad clicks by itself,hardware
+86,My laptop is very slow when I have the browser open,software
+87,The projector in Room 12 shows everything in green,hardware
+88,I get a warning that the network is not secure,network
+89,It says my account is locked after three tries,software
+90,Downloads start fast and then stop at 99 percent,network
+91,New student here and I never got a username,software
+92,The screen turns sideways when I open the map program,software
+93,Videos stop every ten seconds,network
+94,I deleted a folder by accident and emptied the trash,software
+95,Portal won't open on the school network but it works at home,network
+96,The laptop shuts off when I unplug it,hardware
+97,My password expired over the break,password
+98,I can't hear anyone in the video call but music plays fine,hardware
+99,The Wi-Fi drops every time I walk to the gym,network
+100,I spilled orange juice on it and now it smells,hardware

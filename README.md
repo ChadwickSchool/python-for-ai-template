@@ -5,8 +5,9 @@ Your work for the course lives here.
 | Where | What |
 |---|---|
 | `ex00.py`, `ex01.py`, ... | One file per exercise, in the top folder |
-| `evidence/B2.md`, `evidence/B3.md`, ... | One evidence file per assignment |
+| `evidence/A01.md`, `evidence/A02.md`, ... | One evidence file per assignment |
 | `data/` | Data files the exercises read |
+| `check_corpus.py` | Checks the text you choose in A27 |
 
 Run any exercise from the top folder:
 

@@ -1,17 +1,12 @@
-name: Try the last lessons
+name: Try LLM Apps on Windows
 on: { push: { branches: [try-last] } }
 jobs:
-  mac:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: curl -LsSf https://astral.sh/uv/install.sh | sh
-      - run: bash try/run.sh
   windows:
     runs-on: windows-latest
+    defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v4
       - run: powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-        shell: bash
-      - run: bash try/run.sh
-        shell: bash
+      - run: export PATH="$HOME/.local/bin:$PATH"; bash try/run.sh
+      - if: always()
+        run: export PATH="$HOME/.local/bin:$PATH"; bash try/ollama.sh
